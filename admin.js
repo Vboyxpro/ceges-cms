@@ -152,13 +152,15 @@ function renderPreviewTree(all, parentId, container) {
       const origLeft = domEl.offsetLeft;
       const origTop = domEl.offsetTop;
 
-      const onMouseMove = (moveEvent) => {
+            const onMouseMove = (moveEvent) => {
         const dx = moveEvent.clientX - startX;
         const dy = moveEvent.clientY - startY;
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
           hasMoved = true;
+          const parentW = domEl.offsetParent ? domEl.offsetParent.offsetWidth : window.innerWidth;
+          const leftPercent = (((origLeft + dx) / parentW) * 100).toFixed(2) + '%';
           domEl.style.position = 'absolute';
-          domEl.style.left = (origLeft + dx) + 'px';
+          domEl.style.left = leftPercent;
           domEl.style.top = (origTop + dy) + 'px';
         }
       };
