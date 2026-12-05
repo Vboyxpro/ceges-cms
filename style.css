@@ -2,6 +2,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: sans-serif;
 }
 
 body {
@@ -13,7 +14,7 @@ body {
 
 #app-container {
   flex: 1;
-  position: relative; /* <-- EZT KELL HOZZÁADNI */
+  position: relative;
 }
 
 img {
@@ -42,7 +43,6 @@ img {
     width: 100% !important;
   }
 
-  /* <-- ÉS EZT A 4 SORT A VÉGÉRE */
   #app-container [style*="position: absolute"] {
     position: static !important;
     width: 100% !important;
