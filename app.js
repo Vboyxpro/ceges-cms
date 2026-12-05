@@ -75,6 +75,13 @@ function renderElementsTree(allElements, parentId, parentDomElement) {
     const baseStyle = globalStyles[row.tag_type] || {};
     const finalStyle = { ...baseStyle, ...(row.styles || {}) };
     Object.assign(domEl.style, finalStyle);
+        if (row.styles && row.styles.linkUrl) {
+      domEl.style.cursor = 'pointer';
+      domEl.onclick = () => {
+        window.location.href = row.styles.linkUrl;
+      };
+    }
+
 
     parentDomElement.appendChild(domEl);
     renderElementsTree(allElements, row.id, domEl);
