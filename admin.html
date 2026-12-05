@@ -66,6 +66,14 @@
       <h3>Aloldalak</h3>
       <div id="pages-list"></div>
       <button class="btn btn-green" onclick="createNewPage()">+ Új aloldal</button>
+            <div class="form-group" style="margin-top: 8px;">
+        <label>Aloldal teljes háttérszíne</label>
+        <div class="row-2">
+          <input type="color" id="page-bg-color" value="#ffffff">
+          <button class="btn btn-gray" style="margin: 0;" onclick="savePageBackground()">Alkalmaz</button>
+        </div>
+      </div>
+
 
       <h3>Elemek az oldalon</h3>
       <div id="elements-tree"></div>
@@ -130,7 +138,14 @@
 
         
           <div class="row-2">
-            <div class="form-group"><label>Háttérszín</label><input type="color" id="css-backgroundColor"></div>
+                      <div class="row-2">
+            <div class="form-group">
+              <label><input type="checkbox" id="css-has-bg"> Saját háttérszín</label>
+              <input type="color" id="css-backgroundColor">
+            </div>
+            <div class="form-group"><label>Szövegszín</label><input type="color" id="css-color"></div>
+          </div>
+
             <div class="form-group"><label>Szövegszín</label><input type="color" id="css-color"></div>
           </div>
           <div class="row-2">
