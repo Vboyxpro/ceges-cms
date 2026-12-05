@@ -165,7 +165,7 @@
 
           <button class="btn btn-green" onclick="saveSelectedElement()">Mentés</button>
           <button class="btn btn-gray" onclick="applyStyleToAllSameType()">Alkalmazás minden ilyen elemre</button>
-          <button class="btn btn-red" onclick="deleteSelectedElement()">Elem törlése</button>
+                    <button class="btn btn-red" onclick="deleteSelectedElement()">Elem törlése</button>
         </div>
       </div>
 
@@ -175,12 +175,14 @@
         <div class="form-group">
           <label>Melyik elemtípust állítod?</label>
           <select id="global-tag-select" onchange="loadGlobalTagForm()">
+            <option value="navbar">Felső menüsor (Navbar)</option>
             <option value="div">Minden DIV blokk</option>
             <option value="h1">Minden H1 címsor</option>
             <option value="p">Minden P szöveg</option>
             <option value="button">Minden Gomb</option>
           </select>
         </div>
+
         <div class="row-2">
           <div class="form-group"><label>Alap háttérszín</label><input type="color" id="glob-backgroundColor"></div>
           <div class="form-group"><label>Alap szövegszín</label><input type="color" id="glob-color"></div>
