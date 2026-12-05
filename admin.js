@@ -159,6 +159,8 @@ function selectElement(el) {
 
   document.getElementById('el-content').value = el.content || '';
   document.getElementById('el-order').value = el.sort_order || 0;
+  document.getElementById('el-link').value = (el.styles && el.styles.linkUrl) ? el.styles.linkUrl : '';
+
 
   const parentSelect = document.getElementById('el-parent');
   parentSelect.innerHTML = '<option value="">-- Főoldali szint (Nincs szülő) --</option>';
