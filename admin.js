@@ -73,9 +73,25 @@ async function selectPage(page) {
   selectedElement = null;
   document.getElementById('element-editor-form').style.display = 'none';
   document.getElementById('no-selection-msg').style.display = 'block';
+
+  const main = document.getElementById('preview-main');
+  main.style.backgroundColor = (page.page_styles && page.page_styles.backgroundColor) ? page.page_styles.backgroundColor : '#ffffff';
+  document.getElementById('page-bg-color').value = main.style.backgroundColor;
+
   await loadPages();
   await loadElements();
 }
+
+async function savePageBackground() {
+  if (!currentPage) return;
+  const bg = document.getElementById('page-bg-color').value;
+  const newPageStyles = { ...(currentPage.page_styles || {}), backgroundColor: bg };
+  
+  await supabaseClient.from('pages').update({ page_styles: newPageStyles }).eq('id', currentPage.id);
+  currentPage.page_styles = newPageStyles;
+  document.getElementById('preview-main').style.backgroundColor = bg;
+}
+
 
 async function createNewPage() {
   const title = prompt('Aloldal neve (pl. Rólunk):');
@@ -210,6 +226,9 @@ function selectElement(el) {
   });
 
   const st = el.styles || {};
+    const hasBg = !!(st.backgroundColor && st.backgroundColor !== 'transparent');
+  document.getElementById('css-has-bg').checked = hasBg;
+
   CSS_FIELDS.forEach(prop => {
     const input = document.getElementById(`css-${prop}`);
     if (input) input.value = st[prop] || (input.type === 'color' ? '#ffffff' : '');
@@ -225,12 +244,19 @@ function selectElement(el) {
 async function saveSelectedElement() {
   if (!selectedElement) return;
   const newStyles = {};
-  CSS_FIELDS.forEach(prop => {
+    CSS_FIELDS.forEach(prop => {
+    if (prop === 'backgroundColor') {
+      if (document.getElementById('css-has-bg').checked) {
+        newStyles.backgroundColor = document.getElementById('css-backgroundColor').value;
+      }
+      return;
+    }
     const input = document.getElementById(`css-${prop}`);
     if (input && input.value && !(input.type === 'color' && input.value === '#ffffff' && !selectedElement.styles[prop])) {
       newStyles[prop] = input.value;
     }
   });
+
 
   const extraText = document.getElementById('css-extra-json').value.trim();
   if (extraText) {
