@@ -127,10 +127,47 @@ function renderPreviewTree(all, parentId, container) {
 
     if (selectedElement && selectedElement.id === row.id) domEl.classList.add('selected-el');
 
-    domEl.onclick = (e) => {
+        domEl.onmousedown = (e) => {
       e.stopPropagation();
-      selectElement(row);
+      e.preventDefault();
+      let hasMoved = false;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origLeft = domEl.offsetLeft;
+      const origTop = domEl.offsetTop;
+
+      const onMouseMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+          hasMoved = true;
+          domEl.style.position = 'absolute';
+          domEl.style.left = (origLeft + dx) + 'px';
+          domEl.style.top = (origTop + dy) + 'px';
+        }
+      };
+
+      const onMouseUp = async () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+
+        if (hasMoved) {
+          const updatedStyles = {
+            ...(row.styles || {}),
+            position: 'absolute',
+            left: domEl.style.left,
+            top: domEl.style.top
+          };
+          row.styles = updatedStyles;
+          await supabaseClient.from('elements').update({ styles: updatedStyles }).eq('id', row.id);
+        }
+        selectElement(row);
+      };
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
     };
+
 
     container.appendChild(domEl);
     renderPreviewTree(all, row.id, domEl);
