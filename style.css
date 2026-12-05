@@ -8,14 +8,40 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow-x: hidden; /* Ne lógjon ki semmi oldalra */
 }
 
 #app-container {
   flex: 1;
 }
 
+/* Képek soha ne lógjanak ki a dobozukból */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Menüsor telefonon is törjön új sorba, ha sok menüpont van */
+#main-nav {
+  flex-wrap: wrap;
+}
+
 #main-nav a {
   text-decoration: none;
   color: inherit;
   cursor: pointer;
+}
+
+/* MOBILNÉZET (768px képernyőszélesség alatt) */
+@media (max-width: 768px) {
+  /* Az egymás melletti oszlopokat (flex) egymás alá rendezi */
+  #app-container div {
+    flex-direction: column !important;
+    max-width: 100% !important;
+  }
+
+  /* A fix pixelben megadott szélességeket teljes szélességre húzza */
+  #app-container [style*="width"] {
+    width: 100% !important;
+  }
 }
