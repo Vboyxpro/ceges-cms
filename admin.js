@@ -199,6 +199,9 @@ async function saveSelectedElement() {
   if (extraText) {
     try { Object.assign(newStyles, JSON.parse(extraText)); } catch (e) { return alert('Hibás JSON formátum az Extra CSS mezőben!'); }
   }
+    const linkVal = document.getElementById('el-link').value.trim();
+  if (linkVal) newStyles.linkUrl = linkVal;
+
 
   const parentVal = document.getElementById('el-parent').value || null;
 
