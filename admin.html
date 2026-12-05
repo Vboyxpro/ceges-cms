@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Szerkesztő</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+    body { height: 100vh; overflow: hidden; background: #1e1e2e; color: #fff; }
+    
+    /* Belépő képernyő */
+    #login-screen { display: flex; height: 100vh; align-items: center; justify-content: center; }
+    .login-box { background: #2a2a3c; padding: 30px; border-radius: 10px; width: 320px; display: flex; flex-direction: column; gap: 15px; }
+    .login-box input, .login-box button { padding: 10px; border-radius: 5px; border: none; }
+    .login-box button { background: #3b82f6; color: white; font-weight: bold; cursor: pointer; }
+
+    /* 3 Paneles Admin elrendezés */
+    #admin-workspace { display: none; height: 100vh; grid-template-columns: 260px 1fr 320px; }
+    .panel { padding: 15px; overflow-y: auto; border-right: 1px solid #3f3f5a; }
+    .panel h3 { font-size: 14px; text-transform: uppercase; color: #94a3b8; margin: 15px 0 8px 0; border-bottom: 1px solid #3f3f5a; padding-bottom: 4px; }
+    .panel h3:first-child { margin-top: 0; }
+    
+    /* Gombok és listák */
+    button.btn { background: #3b82f6; color: white; border: none; padding: 8px 12px; border-radius: 5px; cursor: pointer; width: 100%; margin-bottom: 8px; font-size: 13px; }
+    button.btn-green { background: #10b981; }
+    button.btn-red { background: #ef4444; }
+    button.btn-gray { background: #475569; }
+    .list-item { padding: 8px; background: #2a2a3c; margin-bottom: 5px; border-radius: 4px; cursor: pointer; display: flex; justify-content: space-between; font-size: 13px; }
+    .list-item.active { border: 1px solid #3b82f6; background: #334155; }
+
+    /* Középső élő előnézet */
+    #preview-wrapper { background: #cbd5e1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
+    #live-canvas { background: white; color: black; min-height: 85vh; box-shadow: 0 10px 25px rgba(0,0,0,0.3); position: relative; }
+    #live-canvas * { outline: 1px dashed rgba(59, 130, 246, 0.3); cursor: pointer; }
+    #live-canvas .selected-el { outline: 2px solid #ef4444 !important; }
+
+    /* Jobb oldali szerkesztő űrlap */
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 3px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #475569; background: #1e1e2e; color: white; font-size: 13px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+    .tab-btn { flex: 1; padding: 8px; background: #2a2a3c; border: none; color: white; cursor: pointer; border-radius: 4px; font-size: 12px; }
+    .tab-btn.active { background: #3b82f6; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. BELÉPŐ KÉPERNYŐ -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h2>Admin Belépés</h2>
+      <input type="email" id="login-email" placeholder="E-mail cím">
+      <input type="password" id="login-password" placeholder="Jelszó">
+      <button onclick="handleLogin()">Belépés</button>
+      <p id="login-error" style="color: #ef4444; font-size: 13px;"></p>
+    </div>
+  </div>
+
+  <!-- 2. SZERKESZTŐ FELÜLET -->
+  <div id="admin-workspace">
+    
+    <!-- BAL PANEL: ALOLDALAK ÉS ELEMEK -->
+    <div class="panel">
+      <h3>Aloldalak</h3>
+      <div id="pages-list"></div>
+      <button class="btn btn-green" onclick="createNewPage()">+ Új aloldal</button>
+
+      <h3>Elemek az oldalon</h3>
+      <div id="elements-tree"></div>
+      <button class="btn" onclick="createNewElement('div')">+ Új DIV blokk</button>
+      <div class="row-2">
+        <button class="btn btn-gray" onclick="createNewElement('h1')">+ Címsor</button>
+        <button class="btn btn-gray" onclick="createNewElement('p')">+ Szöveg</button>
+        <button class="btn btn-gray" onclick="createNewElement('button')">+ Gomb</button>
+        <button class="btn btn-gray" onclick="createNewElement('img')">+ Kép</button>
+      </div>
+      
+      <hr style="border-color: #3f3f5a; margin: 15px 0;">
+      <button class="btn btn-red" onclick="handleLogout()">Kijelentkezés</button>
+    </div>
+
+    <!-- KÖZÉPSŐ PANEL: ÉLŐ ELŐNÉZET -->
+    <div id="preview-wrapper">
+      <div style="color: #1e293b; margin-bottom: 10px; font-size: 13px; display: flex; justify-content: space-between;">
+        <span><b>Élő előnézet</b> (Kattints egy elemre a szerkesztéshez)</span>
+        <a href="index.html" target="_blank" style="color: #2563eb;">Megnyitás új lapon ↗</a>
+      </div>
+      <div id="live-canvas">
+        <nav id="preview-nav"></nav>
+        <main id="preview-main"></main>
+      </div>
+    </div>
+
+    <!-- JOBB PANEL: CSS ÉS TARTALOM SZERKESZTŐ -->
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('element')">Kijelölt elem</button>
+        <button class="tab-btn" onclick="switchTab('global')">Minden elem (Globális)</button>
+      </div>
+
+      <!-- A) KIJELÖLT ELEM SZERKESZTÉSE -->
+      <div id="tab-element">
+        <p id="no-selection-msg" style="color: #94a3b8; font-size: 13px;">Kattints egy elemre középen vagy bal oldalon!</p>
+        
+        <div id="element-editor-form" style="display: none;">
+          <h3>Tartalom</h3>
+          <div class="form-group">
+            <label>Szöveg / Kép URL</label>
+            <textarea id="el-content" rows="2"></textarea>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Sorrend</label>
+              <input type="number" id="el-order">
+            </div>
+            <div class="form-group">
+              <label>Szülő DIV (opcionális)</label>
+              <select id="el-parent"></select>
+            </div>
+          </div>
+
+          <h3>Egyedi CSS (Csak erre az elemre)</h3>
+          <div class="row-2">
+            <div class="form-group"><label>Háttérszín</label><input type="color" id="css-backgroundColor"></div>
+            <div class="form-group"><label>Szövegszín</label><input type="color" id="css-color"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Betűméret (pl. 18px)</label><input type="text" id="css-fontSize"></div>
+            <div class="form-group"><label>Betűtípus</label><input type="text" id="css-fontFamily" placeholder="Arial, sans-serif"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Belső térköz (padding)</label><input type="text" id="css-padding" placeholder="20px"></div>
+            <div class="form-group"><label>Külső margó (margin)</label><input type="text" id="css-margin" placeholder="10px"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Szélesség (width)</label><input type="text" id="css-width" placeholder="100% vagy 300px"></div>
+            <div class="form-group"><label>Lekerekítés (radius)</label><input type="text" id="css-borderRadius" placeholder="8px"></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group">
+              <label>Elrendezés (display)</label>
+              <select id="css-display">
+                <option value="">Alapértelmezett</option>
+                <option value="block">block (egymás alá)</option>
+                <option value="flex">flex (egymás mellé)</option>
+                <option value="inline-block">inline-block</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Keret (border)</label><input type="text" id="css-border" placeholder="1px solid #ccc"></div>
+          </div>
+          <div class="form-group">
+            <label>Extra CSS (JSON formátumban bármi más)</label>
+            <textarea id="css-extra-json" rows="3" placeholder='{"boxShadow": "0 4px 10px rgba(0,0,0,0.2)"}'></textarea>
+          </div>
+
+          <button class="btn btn-green" onclick="saveSelectedElement()">Mentés</button>
+          <button class="btn btn-gray" onclick="applyStyleToAllSameType()">Alkalmazás minden ilyen elemre</button>
+          <button class="btn btn-red" onclick="deleteSelectedElement()">Elem törlése</button>
+        </div>
+      </div>
+
+      <!-- B) GLOBÁLIS STÍLUSOK (MINDEN ELEMRE HAT) -->
+      <div id="tab-global" style="display: none;">
+        <h3>Alapstílus elem-típusonként</h3>
+        <div class="form-group">
+          <label>Melyik elemtípust állítod?</label>
+          <select id="global-tag-select" onchange="loadGlobalTagForm()">
+            <option value="div">Minden DIV blokk</option>
+            <option value="h1">Minden H1 címsor</option>
+            <option value="p">Minden P szöveg</option>
+            <option value="button">Minden Gomb</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>Alap háttérszín</label><input type="color" id="glob-backgroundColor"></div>
+          <div class="form-group"><label>Alap szövegszín</label><input type="color" id="glob-color"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>Alap betűméret</label><input type="text" id="glob-fontSize" placeholder="16px"></div>
+          <div class="form-group"><label>Alap padding</label><input type="text" id="glob-padding" placeholder="10px"></div>
+        </div>
+        <div class="form-group">
+          <label>Alap betűtípus</label>
+          <input type="text" id="glob-fontFamily" placeholder="sans-serif">
+        </div>
+        <button class="btn btn-green" onclick="saveGlobalStyles()">Globális stílus mentése</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
