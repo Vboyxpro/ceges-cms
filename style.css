@@ -1,8 +1,12 @@
+/* === 1. ALAPBEÁLLÍTÁSOK ÉS BETŰTÍPUS === */
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -10,9 +14,13 @@ body {
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #1e293b;
+  background-color: #f8fafc;
+  line-height: 1.6;
 }
 
-#app-container {
+#app-container, #preview-main {
   flex: 1;
   position: relative;
 }
@@ -20,27 +28,232 @@ body {
 img {
   max-width: 100%;
   height: auto;
+  display: block;
 }
 
-#main-nav {
+/* === 2. FELSŐ MENÜSOR (NAVBAR) === */
+#main-nav, #preview-nav {
+  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 8%;
+  background-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 15px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-#main-nav a {
+#main-nav a, #preview-nav a {
   text-decoration: none;
   color: inherit;
   cursor: pointer;
+  transition: opacity 0.2s;
 }
 
-/* MOBILNÉZET (768px képernyőszélesség alatt) */
+#main-nav a:hover {
+  opacity: 0.8;
+}
+
+/* === 3. SZEKCIÓK ÉS KONTÉNEREK === */
+.szekcio {
+  padding: 70px 8%;
+  width: 100%;
+}
+
+.szekcio-feher {
+  padding: 70px 8%;
+  width: 100%;
+  background-color: #ffffff;
+}
+
+.kontener {
+  max-width: 1140px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* === 4. HERO (NYITÓ) SZEKCIÓ === */
+.hero {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  color: #ffffff !important;
+  padding: 90px 8%;
+  text-align: left;
+}
+
+.hero-kozep {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff !important;
+  padding: 100px 8%;
+  text-align: center;
+}
+
+.hero-cim {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 20px;
+  color: #ffffff !important;
+}
+
+.hero-szoveg {
+  font-size: 18px;
+  max-width: 600px;
+  margin-bottom: 32px;
+  color: #dbeafe !important;
+}
+
+.hero-kozep .hero-szoveg {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === 5. CÍMSOROK ÉS SZÖVEGEK === */
+.szekcio-cim {
+  font-size: 32px;
+  font-weight: 700;
+  color: #0f172a !important;
+  margin-bottom: 16px;
+}
+
+.szekcio-alcim {
+  font-size: 17px;
+  color: #64748b !important;
+  margin-bottom: 40px;
+  max-width: 650px;
+}
+
+.szoveg-kozep {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* === 6. RÁCSOK ÉS KÁRTYÁK (2 ÉS 3 OSZLOP) === */
+.racs-3 {
+  display: flex;
+  gap: 28px;
+  justify-content: space-between;
+  align-items: stretch;
+}
+
+.racs-2 {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.racs-2 > div, .racs-3 > div {
+  flex: 1;
+}
+
+.kartya {
+  background-color: #ffffff !important;
+  padding: 32px 26px;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.kartya:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 35px rgba(15, 23, 42, 0.1);
+}
+
+.kartya-cim {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a !important;
+  margin-bottom: 12px;
+}
+
+.kartya-szoveg {
+  font-size: 15px;
+  color: #475569 !important;
+}
+
+/* === 7. GOMBOK === */
+.gomb {
+  display: inline-block;
+  background-color: #2563eb !important;
+  color: #ffffff !important;
+  padding: 14px 30px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.gomb:hover {
+  background-color: #1d4ed8 !important;
+  transform: translateY(-2px);
+}
+
+.gomb-feher {
+  display: inline-block;
+  background-color: #ffffff !important;
+  color: #1e3a8a !important;
+  padding: 14px 32px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  transition: transform 0.15s;
+}
+
+.gomb-feher:hover {
+  transform: translateY(-2px);
+}
+
+/* === 8. KÉPEK ÉS LÁBLÉC === */
+.kep-kerekitett {
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  width: 100%;
+  object-fit: cover;
+}
+
+.lablec {
+  background-color: #0f172a !important;
+  color: #94a3b8 !important;
+  padding: 40px 8%;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* === 9. MOBILNÉZET (768px ALATT AUTOMATIKUSAN RENDEZŐDIK) === */
 @media (max-width: 768px) {
-  #app-container div {
-    flex-direction: column !important;
-    max-width: 100% !important;
+  .hero, .hero-kozep {
+    padding: 60px 6%;
   }
 
-  #app-container [style*="width"] {
-    width: 100% !important;
+  .hero-cim {
+    font-size: 34px;
+  }
+
+  .szekcio, .szekcio-feher {
+    padding: 50px 6%;
+  }
+
+  .szekcio-cim {
+    font-size: 26px;
+  }
+
+  .racs-3, .racs-2, .lablec {
+    flex-direction: column !important;
+    gap: 20px;
+  }
+
+  .lablec {
+    text-align: center;
   }
 
   #app-container [style*="position: absolute"] {
