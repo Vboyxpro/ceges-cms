@@ -3,6 +3,15 @@ let currentPage = null;
 let pageElements = [];
 let selectedElement = null;
 let globalStyles = {};
+let isClientMode = false;
+
+function toggleClientMode() {
+  isClientMode = document.getElementById('client-mode-toggle').checked;
+  document.querySelectorAll('.dev-only').forEach(el => {
+    el.style.display = isClientMode ? 'none' : 'block';
+  });
+}
+
 
 const CSS_FIELDS = ['backgroundColor', 'color', 'fontSize', 'fontFamily', 'padding', 'margin', 'width', 'borderRadius', 'display', 'border'];
 
@@ -140,10 +149,19 @@ function renderPreviewTree(all, parentId, container) {
 
     const finalStyle = { ...(globalStyles[row.tag_type] || {}), ...(row.styles || {}) };
     Object.assign(domEl.style, finalStyle);
+        if (row.styles && row.styles.className) {
+      domEl.className = row.styles.className;
+    }
+
 
     if (selectedElement && selectedElement.id === row.id) domEl.classList.add('selected-el');
 
         domEl.onmousedown = (e) => {
+                if (isClientMode) {
+        e.stopPropagation();
+        selectElement(row);
+        return;
+      }
       e.stopPropagation();
       e.preventDefault();
       let hasMoved = false;
@@ -215,6 +233,8 @@ function selectElement(el) {
   document.getElementById('el-content').value = el.content || '';
   document.getElementById('el-order').value = el.sort_order || 0;
   document.getElementById('el-link').value = (el.styles && el.styles.linkUrl) ? el.styles.linkUrl : '';
+  document.getElementById('el-class').value = (el.styles && el.styles.className) ? el.styles.className : '';
+
 
 
   const parentSelect = document.getElementById('el-parent');
@@ -266,6 +286,9 @@ async function saveSelectedElement() {
   }
     const linkVal = document.getElementById('el-link').value.trim();
   if (linkVal) newStyles.linkUrl = linkVal;
+    const classVal = document.getElementById('el-class').value.trim();
+  if (classVal) newStyles.className = classVal;
+
 
 
   const parentVal = document.getElementById('el-parent').value || null;
